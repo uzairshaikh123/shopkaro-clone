@@ -11,6 +11,12 @@ const Payment = () => {
   const [done, setDone] = React.useState<boolean>(false);
   const [redirect, setRedirect] = React.useState<boolean>(false);
 
+  const upiId = "8180842986@ybl";
+  const yourName = "Shantanu Bagde";
+  const orderTotal = 250.50;
+  const orderId = "SHOPKARO-" + new Date().getTime();
+  const upiUri = `upi://pay?pa=${upiId}&pn=${yourName}&am=${orderTotal}&cu=INR&tn=${orderId}`;
+
   const toggleMethod = () => {
     toggle ? setToggle(false) : setToggle(true);
   };
@@ -66,7 +72,7 @@ const Payment = () => {
             <p style={{ color: "rgb(153 204 51)", marginBottom: "12px" }}>
               ₹198 discount available
             </p>
-            {toggle ? <CardForm /> : <Qrpay />}
+            {toggle ? <CardForm /> : <Qrpay value={upiUri} />}
             <div id="qr">
               <p className="option-pay" onClick={toggleMethod}>
                 {toggle ? "Pay via QR code" : "Pay via your card"}

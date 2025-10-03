@@ -1,0 +1,2 @@
+- [x] Fix import path in shopkaro/shopkaro/src/Pages/PaymentPage.jsx from '../component_payments/Qrpay' to '../component_payment/Qrpay'
+- [x] Modify Qrpay.tsx to add TypeScript interface for props
