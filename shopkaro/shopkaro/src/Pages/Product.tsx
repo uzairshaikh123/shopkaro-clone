@@ -112,8 +112,7 @@ const Productfun = () => {
                     return e.color=="blue"
                 }else if(obj.val=="white"){
                     return e.color=="white"
-                }
-                else if(obj.val=="green"){
+                }else if(obj.val=="green"){
                     return e.color=="green"
                 }else if(obj.val=="X"){
                     return e.size=="X"
