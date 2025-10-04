@@ -21,7 +21,10 @@ import {
   MenuList,
   MenuItem,
   MenuDivider,
-  Avatar
+  Avatar,
+  Input,
+  InputGroup,
+  InputRightElement
 } from '@chakra-ui/react';
 import {
   HamburgerIcon,
@@ -31,16 +34,61 @@ import {
 } from '@chakra-ui/icons';
 import { HiShoppingCart ,HiSearch ,HiPencil} from "react-icons/hi";
 import logo from '../Assets/logo.png'
-import {Link as RLink} from 'react-router-dom';
+import {Link as RLink, useNavigate} from 'react-router-dom';
+import { useState } from 'react';
 
 export default function Navbar() {
 let token=sessionStorage.getItem("token")
-console.log("token",token)
-  const { isOpen, onToggle } = useDisclosure();
+const navigate = useNavigate();
+const { isOpen, onToggle } = useDisclosure();
+const preExistingSearchTerms = ["Kurta Kurtis", "Sarees", "Lehengas", "Leggings", "Salwar", "Churidaar", "T-Shirts", "Casual Shirts", "Formal Shirts", "Suits", "Blazers", "Jeans", "Casual Trousers", "Formal Trousers", "Joggers", "Shorts", "Dresses", "Frocks", "Tees", "Tops", "Coats", "Jackets"];
+
+const [searchTerm, setSearchTerm] = useState('');
+const [showSearch, setShowSearch] = useState(false);
+const [showSuggestions, setShowSuggestions] = useState(false);
+const [filteredSuggestions, setFilteredSuggestions] = useState<string[]>([]);
+
 const handellogout=()=>{
   sessionStorage.setItem("token","")
   window.location.reload();
 }
+
+const handleSearchIconClick = () => {
+  setShowSearch(!showSearch);
+  setShowSuggestions(false);
+};
+
+const handleSearchInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const value = e.target.value;
+  setSearchTerm(value);
+
+  if (value.length > 0) {
+    const filtered = preExistingSearchTerms.filter(term =>
+      term.toLowerCase().includes(value.toLowerCase())
+    );
+    setFilteredSuggestions(filtered);
+    setShowSuggestions(true);
+  } else {
+    setShowSuggestions(false);
+  }
+};
+
+const handleSearchSubmit = () => {
+  if (searchTerm.trim() !== '') {
+    navigate(`/products?search=${encodeURIComponent(searchTerm.trim())}`);
+    setSearchTerm('');
+    setShowSearch(false);
+    setShowSuggestions(false);
+  }
+};
+
+const handleSuggestionClick = (suggestion: string) => {
+  setSearchTerm(suggestion);
+  navigate(`/products?search=${encodeURIComponent(suggestion)}`);
+  setShowSearch(false);
+  setShowSuggestions(false);
+};
+
   return (
     <Box position="fixed" width="100%" top={0} zIndex={1}>
       <Flex
@@ -96,9 +144,59 @@ const handellogout=()=>{
                <span>SCRAPBOOK</span>
                </Stack> 
 
-               <Stack alignItems="center"><HiSearch size={26} />
-               <span>SEARCH</span>
+               <Stack alignItems="center" onClick={handleSearchIconClick}>
+                 <HiSearch size={26} />
+                 <span>SEARCH</span>
                </Stack>
+
+               {showSearch && (
+                 <Box position="relative" width="200px">
+                   <InputGroup>
+                     <Input
+                       placeholder="Search items..."
+                       value={searchTerm}
+                       onChange={handleSearchInputChange}
+                       onKeyDown={(e) => {
+                         if (e.key === 'Enter') {
+                           handleSearchSubmit();
+                         }
+                       }}
+                       autoFocus
+                     />
+                     <InputRightElement width="4.5rem">
+                       <Button h="1.75rem" size="sm" onClick={handleSearchSubmit}>
+                         Go
+                       </Button>
+                     </InputRightElement>
+                   </InputGroup>
+                   {showSuggestions && filteredSuggestions.length > 0 && (
+                     <Box
+                       position="absolute"
+                       top="100%"
+                       left={0}
+                       right={0}
+                       bg="white"
+                       border="1px solid #ccc"
+                       borderRadius="4px"
+                       maxHeight="150px"
+                       overflowY="auto"
+                       zIndex={10}
+                     >
+                       {filteredSuggestions.map((suggestion, index) => (
+                         <Box
+                           key={index}
+                           padding="8px"
+                           cursor="pointer"
+                           _hover={{ backgroundColor: 'gray.100' }}
+                           onClick={() => handleSuggestionClick(suggestion)}
+                         >
+                           {suggestion}
+                         </Box>
+                       ))}
+                     </Box>
+                   )}
+                 </Box>
+               )}
                 
                 <Stack alignItems="center">
                 <RLink to="/cart">
@@ -144,33 +242,6 @@ const handellogout=()=>{
 </RLink>
             </MenuList>
           </Menu>
-           
-          {/* <Button
-           as={'a'}
-           display={{ base: 'none', md: 'inline-flex' }}
-           fontSize={'sm'}
-           fontWeight={600}
-           color={'white'}
-           bg={'pink.400'}
-           href={'#'}
-           _hover={{
-             bg: 'pink.300',
-           }}>
-            Sign In
-          </Button> */}
-          {/* <Button
-            as={'a'}
-            display={{ base: 'none', md: 'inline-flex' }}
-            fontSize={'sm'}
-            fontWeight={600}
-            color={'white'}
-            bg={'pink.400'}
-            href={'#'}
-            _hover={{
-              bg: 'pink.300',
-            }}>
-            Sign Up
-          </Button> */}
 
         </Stack>
       </Flex>
